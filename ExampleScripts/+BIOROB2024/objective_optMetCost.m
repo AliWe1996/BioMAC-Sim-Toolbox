@@ -37,8 +37,8 @@ function obj = objective_optMetCost(x, skew, concavity, resultWalking, modelFile
     % concavity(1) = x(3);
     concavity(1) = x(1);
 
-    bodyweight = trackingData.subjectMass;% + randn(1, 1);% * trackingData.gravity;
-    bodyheight = trackingData.subjectHeight;
+    bodyweight = trackingData.participantMass;% + randn(1, 1);% * trackingData.gravity;
+    bodyheight = trackingData.participantHeight;
     [startAngle, endAngle] = BIOROB2024.findStartEndAngles(resultWalking.problem, resultWalking.X);
 
     % Predefined, not zero to always have tension on cable
