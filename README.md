@@ -1,5 +1,6 @@
 > **Exoskeleton study:** this branch contains the code for optimising ankle exoskeleton
-> controllers with bilevel optimisation. See [README_ExoBilevel.md](README_ExoBilevel.md).
+> controllers with bilevel optimisation. See [README_ExoBilevel.md](README_ExoBilevel.md)
+> and the [working report (PDF)](BiExo%20working%20report.pdf).
 
 # BioMAC-Sim-Toolbox: The Simulation Toolbox for Biomechanical Movement Analysis and Creation
 

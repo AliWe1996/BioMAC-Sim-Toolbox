@@ -5,8 +5,59 @@ The outer loop searches the parameters of a Bézier torque profile (Bayesian opt
 or CMA-ES). The inner loop solves a gait optimal control problem with IPOPT and returns
 the simulated metabolic cost.
 
+The question behind the current work: does a controller optimised for one person perform
+better than one optimised for the whole group?
+
 The code started as part of the MSc thesis *Individual Exoskeleton Controller Optimisation
-Using Bilevel Optimisation and Optimal Control* and was extended for a paper.
+Using Bilevel Optimisation and Optimal Control* (D. Rathnayaka, FAU, 2026) and was extended
+for a paper.
+
+## Report
+
+**[BiExo working report (PDF)](BiExo%20working%20report.pdf)**, 23 December 2026, describes the
+experiments, every step of the analysis, the results, the limitations and the next steps. It
+is an internal working report and has not been peer reviewed.
+
+## Current state
+
+As of the report of 23 December 2026:
+
+- **Main result** (seven participants, peak torque 1.0 Nm/kg): compared with walking with the
+  unpowered exoskeleton, the simulated metabolic cost fell by 16.1 % with the default
+  controller, 23.3 % with the group controller and 25.1 % with the personal controllers.
+- **Benefit of personalisation:** 1.8 percentage points over the group controller (95 % CI
+  1.1 to 2.6). Across all six final runs it was between 0.6 and 1.8 points.
+- **These savings are model predictions.** Metabolic cost was not measured in this cohort. In
+  an earlier cohort, the simulations matched the measured group mean, but not the individual
+  savings.
+- **Hardware data** (controllers of the thesis pipeline): the predicted changes in ankle motion did not agree with the measured
+  ones for most participants.
+
+Open points for the code and simulations:
+
+- The time-based and angle-based comparison (`v3tb*`, `v3ab*`) has no leave-one-out and no
+  cross-evaluation yet.
+- The onset angle is read at 15 % of the gait cycle, although the documentation says 30 %.
+  This still has to be checked on the hardware.
+- Both validation solves failed for one participant of the earlier cohort (B1).
+
+### Analysis steps and code
+
+The step numbers are those of the report. All scripts are in `paper_runs/`.
+
+| Step | Variant | Question | Scripts | Status |
+|---|---|---|---|---|
+| 1 | `v1` | Repair of the thesis pipeline (missing exoskeleton mass) | `stage1_baselines.m`, `run_stages234.m` | Sensitivity record only |
+| 2 | | Why were the predicted savings low? | `stage6_sensitivity.m`, `stage7_ig_params.m`, `stage8_wreg.m`, `stage9_biorob_cohort.m`, `stage10_biorobstyle_thesis.m` | Done |
+| 3 | `v2` | Refined inner loop, shape parameters only | `run_v2.m` | Supplement; baseline for step 4 |
+| 4 | `v3fix` | Shape and timing at 1.0 Nm/kg | `run_v3fix.m`, `run_ms.m`, `run_ms_finalize.m` | **Main result** |
+| 5 | `v3mus` | Individualised muscle parameters | `run_v3mus.m`, `run_ms.m`, `run_ms_finalize.m` | Robustness check |
+| 6 | `v3tb054`, `v3tb065`, `v3ab054`, `v3ab065` | Time-based against angle-based control | `run_pc.m` | Done, see open points |
+| 7 | | Looser tracking (P2, P4, P6) | `test_tracking.m` | Pilot |
+| Validation | `v2` settings | Comparison with measured savings in the earlier cohort | `stage11_biorob_final.m` | Done, B1 missing |
+
+The variant `v3` (`run_v3.m`) contains an error in the torque extrapolation and was replaced
+by `v3fix`. The result folders named in the report are not part of this repository.
 
 ## Code
 
