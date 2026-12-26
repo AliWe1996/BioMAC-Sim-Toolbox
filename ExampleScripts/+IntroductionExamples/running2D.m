@@ -84,7 +84,7 @@ nAngle = length(AngleSignals);
 nAll   = nGRF + nAngle;
 % Add the tracking term for the GRFs and hand over a table containing only
 % the signals we want to track
-problem.addObjective(@trackGRF   , Wtracking*nGRF/nAll  , trackingData.extractData('GRF', GRFSignals));
+problem.addObjective(@trackGRF   , (Wtracking*nGRF/nAll)  , trackingData.extractData('GRF', GRFSignals));
 % Add the tracking term for the angles and hand over a table containing only
 % the signals we want to track
 problem.addObjective(@trackAngles, Wtracking*nAngle/nAll, trackingData.extractData('angle', AngleSignals));

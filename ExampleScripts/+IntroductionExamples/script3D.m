@@ -1,3 +1,5 @@
+%% 
+%% 
 %======================================================================
 %> @file IntroductionExamples/script3D.m
 %> @brief Script to start working with the Bio-Sim-Toolbox for 3D models
@@ -27,7 +29,7 @@ path2repo = [filePath filesep '..' filesep '..' filesep];
 
 % Fixed settings
 dataFolder     = 'data/IntroductionExamples';    % Relative from the path of the repository
-dataFile       = 'running_3D.mat';               % Straight running data used in 2020 paper
+dataFile       = 'running_3D_squat.mat';               % Straight running data used in 2020 paper
 dataFileCurved = 'curvedRunning_3D.mat';         % Curved running data used in 2020 paper
 modelFile      = 'gait3d_pelvis213.osim';        % Name of our default model. You can add a new model in the osim_files folder of Gait3d, but you can also specify the path to a model similar to how it is done for the dataFile
 resultFolder   = 'results/IntroductionExamples'; % Relative from the path of the repository
@@ -88,12 +90,12 @@ title('3D Standing');
 
 %% Straight running: simulate running with minimal effort while tracking data
 % Simulation settings.
-N = 50; % number of collocation nodes
+N = 30; % number of collocation nodes
 sym = 0; % do not simulate symmetric movement
-W.effMuscles = 1000; % Weight of effort term in objective
-W.effTorques = 1;    % Weight of torque term in objective
-W.reg        = 1e-2; % Weight of regularization term in objective
-W.track      = 1;    % Weight of tracking term in objective
+W.effMuscles = 1; % Weight of effort term in objective
+W.effTorques = 0.1;    % Weight of torque term in objective
+W.reg        = 1e-3; % Weight of regularization term in objective
+W.track      = 100;    % Weight of tracking term in objective
 W.dur        = 0;    % No predefined duration
 W.speed      = Inf;  % Predefined speed
 initialGuess = resultFileStanding;
@@ -117,7 +119,7 @@ problemRunning = IntroductionExamples.running3D(model,trackingData,initialGuess,
 
 % Create solver and change solver settings
 solver = IPOPT();
-solver.setOptionField('max_iter', 5000);
+solver.setOptionField('max_iter', 500);
 solver.setOptionField('tol', 0.0005);
 
 % Solve the optimization problem and save the result. 

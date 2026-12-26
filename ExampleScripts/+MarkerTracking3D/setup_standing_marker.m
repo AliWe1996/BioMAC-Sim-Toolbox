@@ -51,7 +51,7 @@ trackingData.trimData(iSample, iSample);
 trackingDataMar = trackingData.extractData('marker');
 trackingDataGRF = trackingData.extractData('GRF', {'GRF_y_r', 'GRF_y_l'});
 % Add tracking
-problem.addObjective(@trackMarker,W.trackMarker,trackingDataMar);
+%problem.addObjective(@trackMarker,W.trackMarker,trackingDataMar);
 problem.addObjective(@trackGRF,W.trackGRF,trackingDataGRF);
 % Add effort
 problem.addObjective(@effortTermMuscles,W.effMuscles,'volumeweighted',3); 

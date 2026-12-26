@@ -30,7 +30,7 @@
 function problem = running3D(model,trackingData,initialFile,resultFile,N,sym,W, targetspeed_x, targetspeed_z, targetdur)
 
 % 1. Create problem
-plotLog = 0;
+plotLog = 1;
 problem = Collocation(model,N,'BE',resultFile,plotLog);
 
 % 2. Change bounds of model
@@ -72,11 +72,16 @@ states_max(model.extractState('q', {'elbow_flex_r', 'elbow_flex_l'}), :)    = 15
 states_min(model.extractState('q', {'pro_sup_r', 'pro_sup_l'}), :)          = - 0 /180*pi; % some may be needed
 states_max(model.extractState('q', {'pro_sup_r', 'pro_sup_l'}), :)          = 150 /180*pi;
 
+states_min(model.extractState('q', {'hip_flexion_r', 'hip_flexion_l'}), :)          =  0 /180*pi; % some may be needed
+states_max(model.extractState('q', {'hip_flexion_r', 'hip_flexion_l'}), :)          = 150 /180*pi;
+
+states_max(model.extractState('a'), :) = 10;
+
 % 3. Add states and controls to the collocation problem
 % Add states using the adapted bounds from step 2
 problem.addOptimVar('states',states_min,states_max);
 % Add controls
-problem.addOptimVar('controls',model.controls.xmin,model.controls.xmax); 
+problem.addOptimVar('controls',model.controls.xmin,model.controls.xmax.*10); 
 problem.addOptimVar('controls',repmat(model.controls.xmin,1,N+1), repmat(model.controls.xmax,1,N+1));
 
 % 4. Add duration to the collocation problem 
@@ -94,6 +99,8 @@ else
     end
 end
 
+targetspeed_x = 0.01;
+targetspeed_z = 0.01;
 % 5. Add speed to the collocation problem
 if isinf(W.speed)
     problem.addOptimVar('speed',[targetspeed_x; targetspeed_z],[targetspeed_x; targetspeed_z]);
@@ -117,14 +124,18 @@ if W.effTorques ~= 0
     problem.addObjective(@effortTermTorques,W.effTorques,2, speedWeighting)
 end
 if W.track ~= 0
-    dofNames = {'pelvis_rotation'    'pelvis_obliquity'    'pelvis_tilt'  'hip_flexion_r'    'hip_adduction_r'    'hip_rotation_r'    'knee_angle_r'    'ankle_angle_r'    'subtalar_angle_r' ...
-         'mtp_angle_r'    'hip_flexion_l'    'hip_adduction_l'    'hip_rotation_l'    'knee_angle_l'    'ankle_angle_l'    'subtalar_angle_l'    'mtp_angle_l'    'lumbar_extension'    ...
-         'lumbar_bending'    'lumbar_rotation'    'arm_flex_r'    'arm_add_r'    'arm_rot_r'    'elbow_flex_r'    'pro_sup_r'    'arm_flex_l'    'arm_add_l'    'arm_rot_l'    'elbow_flex_l'    'pro_sup_l'};
-    grfNames = {'GRF_x_r', 'GRF_y_r', 'GRF_z_r', 'GRF_x_l', 'GRF_y_l', 'GRF_z_l'};
+    dofNames = {'hip_flexion_r'  'hip_flexion_l'  }; % 'knee_angle_r'    'ankle_angle_r'     ...
+           %'hip_flexion_l'       'knee_angle_l'    'ankle_angle_l' };
+
+    %{'pelvis_rotation'    'pelvis_obliquity'    'pelvis_tilt'  'hip_flexion_r'    'hip_adduction_r'    'hip_rotation_r'    'knee_angle_r'    'ankle_angle_r'    'subtalar_angle_r' ...
+       %  'mtp_angle_r'    'hip_flexion_l'    'hip_adduction_l'    'hip_rotation_l'    'knee_angle_l'    'ankle_angle_l'    'subtalar_angle_l'    'mtp_angle_l'    'lumbar_extension'    ...
+       %  'lumbar_bending'    'lumbar_rotation'    'arm_flex_r'    'arm_add_r'    'arm_rot_r'    'elbow_flex_r'    'pro_sup_r'    'arm_flex_l'    'arm_add_l'    'arm_rot_l'    'elbow_flex_l'    'pro_sup_l'};
+    grfNames = {'GRF_y_r', 'GRF_y_l'};
+    %{'GRF_x_r', 'GRF_y_r', 'GRF_z_r', 'GRF_x_l', 'GRF_y_l', 'GRF_z_l'};
     trackingDataAngles = trackingData.extractData('angle', dofNames);
     trackingDataGRF    = trackingData.extractData('GRF',   grfNames);
-    wAng = 1;
-    wGRF = 5; % wGRF/wAng is the ratio of the weighting between GRFs and angles
+    wAng = 10;
+    wGRF = 1; % wGRF/wAng is the ratio of the weighting between GRFs and angles
     NAng = trackingDataAngles.nVariables;
     NGRF = trackingDataGRF.nVariables;
     wAngFac = wAng * NAng / (wGRF*NGRF + wAng*NAng); % We do a weighted mean and we have to compensate for 1/NAng which is done in the objctive

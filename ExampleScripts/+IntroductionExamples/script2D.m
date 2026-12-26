@@ -22,7 +22,7 @@ path2repo = [filePath filesep '..' filesep '..' filesep];
 
 % Fixed settings
 dataFolder     = 'data/IntroductionExamples';    % Relative from the path of the repository
-dataFile       = 'RBDS001runT35.mat';            % Running data from Fukuchi 2017 subject S001 with 3.5 m/s
+dataFile       = 'RBDS002runT35.mat';            % Running data from Fukuchi 2017 subject S001 with 3.5 m/s
 modelFile      = 'gait2dc_par.xls';              % Name of our default 2D model settings
 resultFolder   = 'results/IntroductionExamples'; % Relative from the path of the repository
 
@@ -91,8 +91,9 @@ targetSpeed = 3.5; % m/s
 % Create and automatically initalize an instance of our 2D model class.  
 % To fit the tracking data we have to scale the default model. This is done
 % using the height and mass of the participant.
-model = Gait2dc(modelFile, trackingData.participantHeight, trackingData.participantMass);
-
+model = Gait2dc(modelFile);%, 1.8, 69, 1.0, 1.0);%trackingData.participantHeight, trackingData.participantMass);
+%model.slope = 45;
+%model.gravity = cosd(model.slope)*model.gravity;
 % The data we use in this example was recorded using a treadmill. Therefore,
 % we have the change the coeffienct of the air drag in the model. 
 model.drag_coefficient = 0;
@@ -114,7 +115,7 @@ problemRunning = IntroductionExamples.running2D(model, resultFileRunning, tracki
 
 % Create solver and change solver settings
 solver = IPOPT();
-solver.setOptionField('max_iter', 5000);
+solver.setOptionField('max_iter', 5009);
 solver.setOptionField('tol', 0.0005);
 
 % Solve the optimization problem and save the result. 
@@ -142,7 +143,7 @@ settings.muscleForce = model.muscles.Properties.RowNames;
 % For symmetric simulations, we can specify whether the returned
 % simVarTable should reflect a full gait cycle or only the simulated
 % motion, i.e. half a gait cycle.
-getFullCycle = 1;
+getFullCycle = 0;
 simVarTable = resultRunning.problem.extractData(resultRunning.X, settings, [], getFullCycle);
 % Open simVarTable and inspect it. You will see that is has a similar
 % structure as the table in trackingData.variables.
