@@ -113,7 +113,7 @@ x = X(obj.idx.states); % extract states
 iq = obj.model.extractState('q');
 iqd = obj.model.extractState('qdot');
 nNodesDur = obj.nNodesDur;
-h = duration/(nNodesDur-1);
+h = duration/(nNodesDur-1); 
 nVars = height(variables); % total number of variables
 
 if strcmp(option,'objval')

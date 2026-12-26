@@ -98,6 +98,9 @@ duration = h * N; % adapt for rangeNodes
 times = 0:h:(N-1)*h;
 
 x = X(obj.idx.states(:, rangeNodes))';
+if isa(model, 'Surf_model1')
+    x_surf = X(obj.idx.states_surf(:,rangeNodes))';
+end
 [nrows,ncolumns]=size(x);
 assert(ncolumns >= model.nDofs, msgID, 'Not enough columns in x.');
 assert(numel(times) == nrows, msgID, 'The time vector does not have the same length as the motion data.');
@@ -135,6 +138,10 @@ end
 xrange = [min(x(:,idxPelvisX))-1  , max(x(:,idxPelvisX))+1];
 yrange = [-0.2, 2];
 zrange = [min(x(:,idxPelvisZ))-1  , max(x(:,idxPelvisZ))+1]; % only for 3D otherwise empty
+
+xrange = [-2, 5];
+zrange = [-2, 5];
+
 if isempty(zrange); zrange = []; end % change size of emtpy matrix to avoid warning
 range = [xrange; yrange; zrange];
 
@@ -219,7 +226,13 @@ for i=1:nframes
         end
     end
     
-    model.showStick(x(i,1:model.nStates)', range, showStickOpt{:});
+    if isa(model,'Surf_model1')
+        model.showStick(x(i,1:model.nStates)', x_surf(i,:)', range, showStickOpt{:});
+    else
+        model.showStick(x(i,1:model.nStates)', range, showStickOpt{:});
+    end
+
+    %model.showStick(x(i,1:model.nStates)', range, showStickOpt{:});
     if nargin > 8 && ~isempty(markerTable)
         model.showMarker(x(i,1:model.nStates)', markerTable, markerMean(i, :));
     end
@@ -242,7 +255,7 @@ for i=1:nframes
     elseif saveMovie && makeGIF
         if (i==1)
             filename = [filename, '.gif'];
-            gif(filename, 'DelayTime', 1/fps, 'frame',gca); % use gcf for entire figure
+            gif(filename, 'DelayTime', 1/fps, 'frame',gcf); % use gcf for entire figure
         else
             gif;
         end

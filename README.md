@@ -105,6 +105,56 @@ The above example is a simplified version of `script2D`, and we created introduc
 To run any of the introduction scripts, make sure that the folder "ExampleScripts" is also on your MATLAB path. The folders that are named starting with a + will then also be part of the path.
 
 
+## Surfing simulations
+
+This version of the toolbox adds surfing simulations: a 3D musculoskeletal model stands on a surfboard and tracks inertial sensor (IMU) data and joint angles from video-based pose estimation. The original toolbox is at https://github.com/mad-lab-fau/BioMAC-Sim-Toolbox.
+
+| Path | Content |
+|---|---|
+| `ExampleScripts/+Surfing` | Surfing simulations with the `Surf3d` model, tracking averaged turns |
+| `ExampleScripts/+WavePool` | Wave pool study: single trials with the `Surf_model1` model, which includes the board as a moving body |
+| `ExampleScripts/+WavePool/Analysis` | Figures and tables for the wave pool study; the main script is `plotSurfData.m` |
+| `src/model/gait3d/@Surf3d`, `@Surf_model1` | Surfing models, both based on `Gait3d` |
+| `src/problem/@Collocation_RK` | Collocation with implicit Runge-Kutta methods (Radau IIA, Lobatto IIIC) |
+| `src/problem/@Collocation` | Added objectives and constraints for the board, e.g. `trackAccSurf`, `trackGyroSurf`, `contactSurfboardConstraintNEW`, `minFootBoardDistance` |
+
+### Additional requirements
+
+- **HSL solver `ma57`** for `+WavePool`. `run_motion_IMU_Surf.m` expects the library at `/usr/local/lib/libcoinhsl.dylib` (macOS); change `hsllib` for your system. Licences: https://licences.stfc.ac.uk/product/coin-hsl
+- **spm1d for MATLAB**, only for the statistical parametric mapping in `plotSurfData.m`: https://github.com/0todd0000/spm1dmatlab. Set the path in `flowConfig.spm1dPath`.
+
+### Data
+
+Participant data and results of the wave pool study are not part of this repository. To run the scripts, place the files as follows:
+
+```
+data/SurfingData/Data_IMU_LS/participant_01/participant_01_Surf_Session1_Trial4_3D_allFile.mat
+data/SurfingData/Data_Angle_LS/participant_01/joint_angles_participant_01_Surf_Session1_Trial4_3D_allFile_clip_SurfCycle_Trial4_tracking.mat
+```
+
+Work on a copy of the IMU files: `setup_motion_IMU_Surf.m` overwrites the pelvis sensor position in them and saves an additional `*_surfboard.mat` file.
+
+For `+Surfing`, the averaged data of subjects 01 and 04 are included.
+
+### Running
+
+Add `src` (with subfolders) and `ExampleScripts` to the MATLAB path, as described above.
+
+**`+Surfing`:** in `script_IMU_PE.m`, set `participants = [1, 4]`. Set `makeInitGuess = 1` for the first run, which creates the initial guesses. Then run:
+
+```matlab
+Surfing.script_IMU_PE
+```
+
+**`+WavePool`:** the repository folder must be named `BioMAC-Sim-Toolbox-Surfing`. `run_motion_IMU_Surf.m` contains absolute paths from the author's computer (`modelFile`, `initialGuessPRE`). Change them first. Choose participants, sessions, trials and objective weights in `script_IMU_PE.m`, then run:
+
+```matlab
+WavePool.script_IMU_PE
+```
+
+Results are written to `results/WavePool_Study/FinalRes`. The script skips trials that fail without showing an error, so check that result files were created. `plotSurfData.m` reads from `results/WavePool_Study/FinalFinalRes`; copy the final results there or change `path2repo` in the script.
+
+
 ## Citation
 
 If you are using our toolbox in your research, we would be glad for a citation. Our _paper_ is still under review, we will update the citation as soon as it is available. Follow Anne Koelewijn on BlueSky or LinkedIn for updates.

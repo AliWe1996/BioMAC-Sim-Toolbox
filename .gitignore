@@ -41,5 +41,33 @@ src/model/gait2d_osim/c_files/gait10dof18musc/gait10dof18musc.al
 src/model/gait3d/c_files/gait3d_pelvis213/gait3d_pelvis213.al
 src/model/gait3d/c_files/gait3d_pelvis213_torque/gait3d_pelvis213_torque.al
 
+#####################
+# Surfing: participant data and results, never commit (public repository)
+#####################
+# The four example files in AvgData_IMU and AvgData_Angle are already tracked
+# and stay in the repository; everything new in this folder is ignored.
+/data/SurfingData/
+Subject_*_withCP*
 
+# Recordings of unclear origin and local copies
+/data/IntroductionExamples/flat_ohne_*
+* copy.mat
+* copy [0-9].mat
+* copy.m
 
+# Figures, tables and workspaces written by the example and analysis scripts
+*.eps
+/ExampleScripts/**/*.pdf
+/ExampleScripts/**/*.png
+/ExampleScripts/**/*.csv
+/ExampleScripts/**/*.tex
+/ExampleScripts/**/*.mat
+matlab.mat
+matlab_workspace.mat
+/00_InitGuess/
+
+# Fortran output of the solver
+fort.6
+
+# C code generated from the *_raw.c files when the 3D models are compiled
+/src/model/gait3d/c_files/**/*_al.c

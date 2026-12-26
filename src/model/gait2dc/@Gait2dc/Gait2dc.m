@@ -1048,6 +1048,12 @@ classdef Gait2dc < Model
             if nargin > 2 && ~isempty(varargin{2})
                 obj.bodymass = varargin{2};
             end
+            if nargin > 3 && ~isempty(varargin{3})
+                obj.speed_left = varargin{3};
+            end
+            if nargin > 4 && ~isempty(varargin{4})
+                obj.speed_right = varargin{4};
+            end
             
             % Update the matrix by hand since it would not update if the
             % values were chosen even though there are other values in the matrix.

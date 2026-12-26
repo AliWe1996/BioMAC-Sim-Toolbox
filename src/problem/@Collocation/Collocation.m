@@ -108,7 +108,7 @@ classdef Collocation < Problem
             
             if nargin < 3
                 obj.Euler = 'BE';
-            elseif strcmp(Euler,'BE') || strcmp(Euler,'ME') || strcmp(Euler,'SIE')
+            elseif strcmp(Euler,'BE') || strcmp(Euler,'ME') || strcmp(Euler,'SIE') || strcmp(Euler,'LIIIc-2') || strcmp(Euler,'RIIa-2') || strcmp(Euler,'LIIIc-3') || strcmp(Euler,'RIIa-3')
                 obj.Euler = Euler;
             else
                 error('The discretization method is not in the valid range.');

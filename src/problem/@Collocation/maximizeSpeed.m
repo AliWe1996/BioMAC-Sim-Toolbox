@@ -45,7 +45,7 @@ simVar = X(obj.idx.speed);
 
 if strcmp(option,'objval') % objective value
     if strcmp(mode,'squared')
-        output = -(simVar).^2;
+        output = -(simVar).^4;
     elseif strcmp(mode,'log')
         output = -log(simVar);
     else
@@ -54,7 +54,7 @@ if strcmp(option,'objval') % objective value
 elseif strcmp(option,'gradient') % gradient
     output = zeros(size(X));
     if strcmp(mode,'squared')
-        output(obj.idx.speed) = -2*(simVar);
+        output(obj.idx.speed) = -4*(simVar)^3;
     elseif strcmp(mode,'log')
         output(obj.idx.speed) = -(1/simVar);
     else

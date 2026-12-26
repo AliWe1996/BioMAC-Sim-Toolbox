@@ -44,9 +44,12 @@
 
 function [ RMSE] = calculateRelativeRMSE(x, y)
 %calculates relative RMSE value of two inputs
+% Force both inputs into column vectors
 x(:,1) = x;
 y(:,1) = y;
 
+% Drop samples where y is NaN (and the matching x sample) so they do not
+% pollute the error calculation
 x(isnan(y)) = [];
 y(isnan(y)) = [];
 if (length(x) ~= length(y))
@@ -56,6 +59,9 @@ end
 
 F = length(x); %number of frames
 
+% NOTE: this loop computes the sum of squared errors into 'value' but the
+% result is never used below (the vectorized RMSE is recomputed directly);
+% kept as-is to avoid changing behavior.
 value = 0;
 for k = 1:F
    value = value + (x(k) -y(k))^2;
@@ -64,8 +70,10 @@ max(x);
 
 %RMSE = real(sqrt(value/F));
 if numel(x) > 1
+    % Vector case: normalize RMSE by the average peak-to-peak amplitude of x and y
     RMSE = sqrt(mean((x-y).^2))/(1/2*(max(x)-min(x)+max(y)-min(y))) * 100;
 else
+    % Scalar case: normalize by the average of x and y instead
     RMSE = sqrt(mean((x-y).^2))/(1/2*(x+y)) * 100;
 end
 

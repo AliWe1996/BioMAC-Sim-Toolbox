@@ -995,7 +995,7 @@ classdef Gait3d < Model
                     'Running Model For Motions In All Directions With Torques', ...
                     'RunningModelForMotionsInAllDirectionsWithTorques'})
                 % all our usual 3D models
-                range_muscleMoment{'hip_flexion_r'   , 'range_muscleMoment'} = [- 28, 78] / 180 * pi;
+                range_muscleMoment{'hip_flexion_r'   , 'range_muscleMoment'} = [- 28, 118] / 180 * pi;%[- 28, 78] / 180 * pi;
                 range_muscleMoment{'hip_adduction_r' , 'range_muscleMoment'} = [- 13, 13] / 180 * pi;
                 range_muscleMoment{'hip_rotation_r'  , 'range_muscleMoment'} = [-  3, 18] / 180 * pi;
                 range_muscleMoment{'knee_angle_r'    , 'range_muscleMoment'} = [-118,  8] / 180 * pi;
@@ -1054,7 +1054,7 @@ classdef Gait3d < Model
                 disp('Momentarm file could not be found. Momentarms will be computed.')
                 obj.computeMomentArms(range_muscleMoment); % compute moment arms
             end
-            load(which(filename),'momentarm_model','osim_sha256');
+            load(which(filename));%,'momentarm_model','osim_sha256');
             if (osim_sha256 ~= obj.osim.sha256) & ~strcmp(computer,'MACA64') % OpenSim is not supported on Apple Silicon Mac
                 b = input('The momentarm file is not up-to-date. Do you want new polynomials? (Y or N)','s');
                 if (b(1) == 'Y') || (b(1) == 'y')
@@ -1098,7 +1098,7 @@ classdef Gait3d < Model
             else
                 % The same as for the muscle model (see range_muscleModel for the standard model)
                 range_passiveMoment = table(NaN(height(obj.dofs), 2), 'VariableNames', {'range_passiveMoment'}, 'RowNames', obj.dofs.Properties.RowNames);
-                range_passiveMoment{'hip_flexion_r'   , 'range_passiveMoment'} = [- 28, 78] / 180 * pi;
+                range_passiveMoment{'hip_flexion_r'   , 'range_passiveMoment'} = [- 28, 118] / 180 * pi;%[- 28, 78] / 180 * pi;
                 range_passiveMoment{'hip_adduction_r' , 'range_passiveMoment'} = [- 13, 13] / 180 * pi;
                 range_passiveMoment{'hip_rotation_r'  , 'range_passiveMoment'} = [-  3, 18] / 180 * pi;
                 range_passiveMoment{'knee_angle_r'    , 'range_passiveMoment'} = [-118,  8] / 180 * pi;
