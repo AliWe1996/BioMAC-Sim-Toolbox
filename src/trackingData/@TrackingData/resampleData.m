@@ -56,6 +56,14 @@ for iVar = idxToResample'
 end
 
 % Adapt events -> Keep only start and end event
+
+% D_ did changes to get EndEvent
+
+startEvent = 'Start';
+endEvent = 'End';
+
+% D_ edit finished
+
 % Start is at 1
 iStart = find(obj.movementEvents.index == 1);
 if ~isempty(iStart)

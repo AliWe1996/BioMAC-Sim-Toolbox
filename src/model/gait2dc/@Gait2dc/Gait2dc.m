@@ -19,6 +19,12 @@
 classdef Gait2dc < Model
     
     properties  (SetAccess = protected)
+        %> Double matrix (n x 4): Extra masses [segment, mass, x, y] that are
+        %> (re)applied to the mex function every time it is initialized.
+        %> Use Gait2dc.setExtraMass() instead of gait2dc('Set','Extra Mass',...):
+        %> the mex call is additive and is lost whenever the mex is re-initialized
+        %> (e.g. when a result file is loaded as initial guess).
+        extraMass = zeros(0,4)
         %> String: Filename of parameter file including path and extension
         excelfile
         %> Table: Defining size of feet for visualization. The x and y coordinates 
@@ -181,6 +187,24 @@ classdef Gait2dc < Model
         %>                  If is is a struct, speed.left and speed.right are used for the 
         %>                  left and right belt, respectively.  
         %======================================================================
+        function setExtraMass(obj, rows)
+            %SETEXTRAMASS Set (not add) the extra masses of the model.
+            %   model.setExtraMass([2 0.7 0 0; 3 0.7 0 0]) puts 0.7 kg on each
+            %   shank and 0.7 kg on each foot. The rows are stored in the object
+            %   and re-applied whenever the mex is (re)initialized, so loading a
+            %   result file as initial guess no longer drops them. Calling it
+            %   again replaces the previous extra masses.
+            if isempty(rows), rows = zeros(0,4); end
+            assert(size(rows,2) == 4, 'Gait2dc:setExtraMass', 'rows must be n x 4');
+            obj.extraMass = rows;
+            obj.initMex;   % reset to the scaled base parameters, then apply rows
+        end
+
+        function m = getTotalMassMex(obj) %#ok<MANU>
+            %GETTOTALMASSMEX Total mass currently used by the mex function.
+            m = gait2dc('Get','Total Mass');
+        end
+
         function setTreadmillSpeed(obj,speed)
             if isa(speed, 'double')
                 % one speed in both belts
@@ -1097,6 +1121,14 @@ classdef Gait2dc < Model
             % Set default Labmda values in mexfunction
             if ~isempty(obj.lambda)
                 gait2dc('Set','Lambda',obj.lambda);
+            end
+
+            % Re-apply stored extra masses (mex 'Set Extra Mass' is additive and
+            % is reset by 'Initialize', so they must be applied after every init)
+            if ~isempty(obj.extraMass)
+                for iRow = 1:size(obj.extraMass,1)
+                    gait2dc('Set','Extra Mass',obj.extraMass(iRow,:));
+                end
             end
             
             % Write xneutral into table of states

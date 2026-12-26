@@ -237,15 +237,38 @@ classdef Collocation < Problem
                 iConStart = iConStop + 1;
             end
             
-            if ~isempty(find(isnan(c), 1))
-                warning('NaN values found in constraint function');
-                keyboard
-            end
-            
+
+            %D-edit start
+
+
             if ~isempty(find(isnan(c), 1)) || ~isempty(find(isinf(c), 1))
-                disp('Illegal value found in constraints')
-                keyboard
+                global BIOROB_NAN_COUNT
+                if isempty(BIOROB_NAN_COUNT), BIOROB_NAN_COUNT = 0; end
+                BIOROB_NAN_COUNT = BIOROB_NAN_COUNT + 1;
+                % Replace NaN/Inf with large finite values so IPOPT can
+                % react (typically by entering restoration phase) instead
+                % of crashing. Bilevel's failMode parser will catch any
+                % subsequent IPOPT failure.
+                c(isnan(c)) = 1e10;
+                c(isinf(c)) = sign(c(isinf(c))) * 1e10;
+                % keyboard  % suppressed for batch optimization
             end
+
+
+
+
+            % if ~isempty(find(isnan(c), 1))
+            %     warning('NaN values found in constraint function');
+            %     keyboard
+            % end
+            % 
+            % if ~isempty(find(isnan(c), 1)) || ~isempty(find(isinf(c), 1))
+            %     disp('Illegal value found in constraints')
+            %     keyboard
+            % end
+
+            % D-edit finished(original withing brackets)
+
         end
         
         %======================================================================

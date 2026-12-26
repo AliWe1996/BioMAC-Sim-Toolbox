@@ -1,0 +1,20 @@
+R = fileparts(fileparts(mfilename('fullpath')));
+cd(R); addpath(genpath(R));
+S2 = load('results_final/Par4/sim2_unpowered_walking.mat'); r2 = S2.result;
+[sa,ea] = BIOROB2024.findStartEndAngles(r2.problem, r2.X);
+td = TrackingData.loadStruct('data/ExoBilevel/par4_ExoBaseline.mat');
+bw = td.participantMass; bh = td.participantHeight;
+m = Gait2dc_HumoAnkle(sa, ea, 0.5, 0.75*bw, [0 0], [0.4 0], 'gait2dc_par.xls', bh, bw);
+m.setExtraMass([2 0.7 0 0; 3 0.7 0 0]);
+fprintf('after setExtraMass: %.3f (expected %.3f)\n', gait2dc('Get','Total Mass'), bw+2.8);
+m.setExtraMass([2 0.7 0 0; 3 0.7 0 0]);
+fprintf('after 2nd setExtraMass (must not double): %.3f\n', gait2dc('Get','Total Mass'));
+tDur = td.variables.mean{strcmp(td.variables.name,'dur')};
+tSpd = td.extractData('speed','speed').variables.mean{1};
+pf = BIOROB2024.walking2D_fixedsteprate(m, 1, fullfile(R,'paper_runs','diag_tmp'), td, tSpd, tDur, 1, fullfile(R,'results_final/Par4/sim3_powered_default_walking'), 1);
+fprintf('after building problem with IG file: %.3f\n', gait2dc('Get','Total Mass'));
+S = load('results_final/Par4/sim4a_bilevel_optimised.mat');
+fprintf('after loading an old result file: %.3f\n', gait2dc('Get','Total Mass'));
+pf.model.initMex;
+fprintf('after re-init of the problem model: %.3f\n', gait2dc('Get','Total Mass'));
+disp('TEST DONE')

@@ -41,5 +41,15 @@ src/model/gait2d_osim/c_files/gait10dof18musc/gait10dof18musc.al
 src/model/gait3d/c_files/gait3d_pelvis213/gait3d_pelvis213.al
 src/model/gait3d/c_files/gait3d_pelvis213_torque/gait3d_pelvis213_torque.al
 
-
-
+#####################
+# Exoskeleton study: participant data and results, never commit (public repository)
+#####################
+/data/ExoBilevel*/
+/data/BIOROB*/
+/data/**/*_full_Datatracking.mat
+/results*/
+/paper_runs/logs/
+/paper_runs/*.csv
+/paper_runs/*.log
+__pycache__/
+*.rar
